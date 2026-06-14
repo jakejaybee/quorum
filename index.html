@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Quorum — the one local thing worth doing this week</title>
+<meta name="description" content="Quorum finds the one small, winnable civic action near you — and it only counts when enough neighbors show up. Come for the tool, stay for the neighbors." />
+<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Quorum — the one local thing worth doing this week" />
+<meta property="og:description" content="A small, winnable civic action near you that only counts when enough neighbors show up. Real-world power is a step function of who shows up on your block." />
+<meta property="og:site_name" content="Quorum" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Quorum — the one local thing worth doing this week" />
+<meta name="twitter:description" content="A small, winnable civic action near you that only counts when enough neighbors show up." />
+<meta name="color-scheme" content="light dark" />
+<style>
+  :root{
+    --paper:#FAF7F0;
+    --paper-2:#F3EEE3;
+    --ink:#23211C;
+    --ink-soft:#5E594E;
+    --ink-faint:#8C8678;
+    --line:#E4DDCD;
+    --line-soft:#EDE7D9;
+    --moss:#3B6D45;
+    --moss-deep:#2C5234;
+    --moss-soft:#E5EDE3;
+    --clay:#B7553A;
+    --clay-soft:#F3E2DB;
+    --amber:#C8881F;
+    --amber-soft:#F6EACB;
+    --card:#FFFFFF;
+    --shadow:0 1px 2px rgba(35,33,28,.04), 0 6px 20px rgba(35,33,28,.06);
+    --radius:14px;
+    --radius-sm:10px;
+    --maxw:560px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#1B1A17;
+      --paper-2:#23211C;
+      --ink:#F2EEE4;
+      --ink-soft:#B7B0A1;
+      --ink-faint:#857F71;
+      --line:#34312A;
+      --line-soft:#2B2823;
+      --moss:#73A77C;
+      --moss-deep:#8FBE97;
+      --moss-soft:#26342A;
+      --clay:#D8836A;
+      --clay-soft:#3A2A24;
+      --amber:#E0A744;
+      --amber-soft:#3A301C;
+      --card:#211F1B;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.32);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+  }
+  a{color:inherit}
+  button{font-family:inherit}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px 64px;}
+  .skip{position:absolute;left:-999px;top:0;background:var(--moss);color:#fff;padding:10px 14px;border-radius:8px;z-index:50}
+  .skip:focus{left:12px;top:12px}
+
+  /* Top bar */
+  header.bar{
+    max-width:var(--maxw);margin:0 auto;padding:18px 20px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.2px;font-size:17px}
+  .mark{width:22px;height:22px;display:block;flex:none}
+  .demo-pill{
+    font-size:11.5px;font-weight:600;letter-spacing:.2px;
+    color:var(--ink-soft);background:var(--paper-2);
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap;
+  }
+  .demo-pill b{color:var(--moss);font-weight:600}
+
+  h1{font-size:30px;line-height:1.12;letter-spacing:-.5px;font-weight:600;margin:34px 0 0}
+  .lede{color:var(--ink-soft);font-size:16.5px;margin:14px 0 0;max-width:46ch}
+
+  /* Single-player onboarding form */
+  .onboard{margin-top:26px}
+  .field-label{font-size:13px;font-weight:600;color:var(--ink-soft);display:block;margin:0 0 8px;letter-spacing:.1px}
+  .field-row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{
+    flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    padding:13px 15px;transition:border-color .18s var(--ease),box-shadow .18s var(--ease);
+  }
+  input[type=text]::placeholder{color:var(--ink-faint)}
+  input[type=text]:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 3px var(--moss-soft)}
+  .btn{
+    font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:none;
+    border-radius:var(--radius-sm);padding:13px 20px;transition:transform .12s var(--ease),background .18s var(--ease),opacity .18s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn-primary{background:var(--moss);color:#fff}
+  .btn-primary:hover{background:var(--moss-deep)}
+  .btn-clay{background:var(--clay);color:#fff}
+  .btn-clay:hover{filter:brightness(.95)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--ink-faint);background:var(--paper-2)}
+  .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .hint{font-size:13px;color:var(--ink-faint);margin:11px 0 0}
+  .hint .chip{
+    display:inline-block;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:999px;padding:3px 10px;margin:4px 6px 0 0;font-size:12.5px;color:var(--ink-soft);cursor:pointer;
+    transition:border-color .15s,background .15s;
+  }
+  .hint .chip:hover{border-color:var(--moss);color:var(--moss)}
+
+  /* Generic card */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;
+  }
+
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--moss);margin:0}
+  .eyebrow.clay{color:var(--clay)}
+  .your-thing{margin-top:24px}
+
+  .action-title{font-size:21px;font-weight:600;letter-spacing:-.3px;line-height:1.2;margin:9px 0 0}
+  .action-title:focus{outline:none}
+  .action-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13.5px;color:var(--ink-soft)}
+  .action-meta span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-faint);flex:none}
+  .step-now{
+    margin:16px 0 0;background:var(--paper-2);border:1px solid var(--line-soft);border-radius:var(--radius-sm);
+    padding:14px 16px;font-size:14.5px;color:var(--ink);display:flex;gap:11px;align-items:flex-start;line-height:1.5;
+  }
+  .step-now .lab{font-weight:700;color:var(--moss);flex:none}
+
+  /* bridging tag */
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+  .tag{font-size:11.5px;font-weight:600;letter-spacing:.2px;border-radius:999px;padding:4px 10px;border:1px solid transparent}
+  .tag.bridge{background:var(--amber-soft);color:var(--amber)}
+  .tag.trigger{background:var(--moss-soft);color:var(--moss)}
+  .tag.cat{background:var(--paper-2);color:var(--ink-soft);border-color:var(--line)}
+
+  /* Quorum meter */
+  .meter-wrap{margin:22px 0 0}
+  .meter-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .meter-count{font-size:15px;color:var(--ink-soft)}
+  .meter-count b{color:var(--ink);font-weight:700;font-size:17px}
+  .meter-gap{font-size:13.5px;font-weight:600;color:var(--clay)}
+  .meter-gap.won{color:var(--moss)}
+  .track{position:relative;height:18px;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .fill{position:absolute;top:0;bottom:0;left:0;right:100%;background:var(--moss);border-radius:999px;transition:right .85s var(--ease),background .5s var(--ease)}
+  .fill.partial{background:var(--clay)}
+  .ticks{position:relative;height:32px;margin-top:6px}
+  .tick{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11px;color:var(--ink-faint);width:84px;line-height:1.25}
+  .tick::before{content:"";display:block;width:1.5px;height:7px;background:var(--line);margin:0 auto 3px;border-radius:2px}
+  .tick.reached{color:var(--moss);font-weight:600}
+  .tick.reached::before{background:var(--moss)}
+  .tick b{font-weight:700;display:block;color:inherit;font-size:12.5px}
+
+  /* avatars */
+  .ava-row{display:flex;align-items:center;margin:20px 0 0;flex-wrap:wrap;gap:9px 0}
+  .avas{display:flex}
+  .ava{
+    width:30px;height:30px;border-radius:50%;border:2px solid var(--card);margin-left:-8px;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;
+  }
+  .ava:first-child{margin-left:0}
+  .ava.more{background:var(--paper-2);color:var(--ink-soft);border-color:var(--card)}
+  .ava-note{font-size:13px;color:var(--ink-soft);margin-left:12px}
+
+  .action-cta{margin:20px 0 0;display:flex;flex-direction:column;gap:10px}
+
+  /* counted-in confirmation */
+  .counted{
+    display:none;align-items:center;gap:9px;background:var(--moss-soft);color:var(--moss-deep);
+    border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;font-weight:600;
+  }
+  .counted.show{display:flex}
+  .counted svg{flex:none}
+
+  /* win banner */
+  .winbox{
+    display:none;margin-top:18px;background:var(--moss-soft);border:1px solid var(--moss);
+    border-radius:var(--radius);padding:18px;
+  }
+  .winbox.show{display:block;animation:rise .5s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .winbox .wt{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--moss-deep);font-size:15.5px}
+  .winbox p{margin:9px 0 0;font-size:14.5px;color:var(--ink);line-height:1.5}
+  .winbox p .quiet{color:var(--ink-soft)}
+
+  /* simulate control */
+  .sim{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+  .sim-lab{font-size:13px;color:var(--ink-soft);margin:0 0 10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .sim-lab .demo-tag{font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--amber);background:var(--amber-soft);padding:2px 7px;border-radius:5px}
+  .sim-btns{display:flex;gap:9px;flex-wrap:wrap}
+  .sim-btns .btn{font-size:13.5px;padding:9px 14px;flex:1;min-width:120px}
+
+  /* recruit / share */
+  .recruit{margin-top:0}
+  .recruit .lede2{font-size:14.5px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5}
+  .recruit .lede2 b{color:var(--clay)}
+  .copied{font-size:13px;color:var(--moss);font-weight:600;margin:0;opacity:0;max-height:0;overflow:hidden;transition:opacity .2s,max-height .2s,margin .2s;line-height:1.5}
+  .copied.show{opacity:1;max-height:80px;margin-top:12px}
+
+  /* section heading */
+  .sec-h{font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-faint);margin:34px 0 0;display:flex;align-items:center;gap:9px}
+  .sec-h::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* nearby list */
+  .nearby{display:flex;flex-direction:column;gap:11px;margin-top:14px}
+  .nrow{
+    display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius-sm);padding:13px 15px;cursor:pointer;text-align:left;width:100%;font:inherit;
+    transition:border-color .15s,transform .12s var(--ease);
+  }
+  .nrow:hover{border-color:var(--moss)}
+  .nrow:active{transform:scale(.99)}
+  .nbody{flex:1;min-width:0}
+  .ntitle{font-size:15px;font-weight:600;letter-spacing:-.1px;margin:0;line-height:1.3;color:var(--ink)}
+  .nsub{font-size:12.5px;color:var(--ink-soft);margin:5px 0 0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .nbadge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .nbadge.almost{background:var(--amber-soft);color:var(--amber)}
+  .nbadge.open{background:var(--paper-2);color:var(--ink-soft)}
+  .nbadge.won{background:var(--moss-soft);color:var(--moss)}
+  .nmini{width:54px;flex:none}
+  .nmini .mtrack{height:6px;background:var(--paper-2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .nmini .mfill{height:100%;background:var(--moss);border-radius:999px}
+  .nmini .mfill.partial{background:var(--clay)}
+  .nmini .mnum{font-size:10.5px;color:var(--ink-faint);margin-top:3px;text-align:center;font-weight:600}
+
+  /* block feed */
+  .feed{margin-top:14px;display:flex;flex-direction:column}
+  .frow{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .frow:last-child{border-bottom:none}
+  .fava{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+  .ftext{font-size:14px;color:var(--ink);line-height:1.45;flex:1}
+  .ftext b{font-weight:600}
+  .ftext .fwin{color:var(--moss);font-weight:600}
+  .ftime{font-size:11.5px;color:var(--ink-faint);flex:none;white-space:nowrap;padding-top:1px}
+
+  /* footer */
+  footer{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-faint);line-height:1.6}
+  footer b{color:var(--ink-soft);font-weight:600}
+  footer .principles{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px}
+  footer .principles span{background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--ink-soft)}
+
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:480px){
+    h1{font-size:25px}
+    .lede{font-size:15.5px}
+    .wrap{padding:0 16px 56px}
+    header.bar{padding:14px 16px 0}
+    .card{padding:18px}
+    .demo-pill{font-size:11px;padding:4px 9px}
+    .action-title{font-size:19px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+    .reveal{opacity:1;transform:none}
+  }
+  :focus-visible{outline:2px solid var(--moss);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" stroke="var(--moss)" stroke-width="1.6"/>
+      <path d="M12 6.5v5.5l3.4 2" stroke="var(--moss)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.1" fill="var(--clay)"/>
+    </svg>
+    Quorum
+  </div>
+  <div class="demo-pill" role="note">Demo · sample town <b>Maple Hollow</b></div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- ===== STEP 1: SINGLE-PLAYER ONBOARDING (works at density zero) ===== -->
+  <section id="onboard-view" aria-labelledby="h1">
+    <h1 id="h1">The one local thing worth doing this week.</h1>
+    <p class="lede">Quorum finds a small, winnable action near you — and shows you the one step to take. It only counts when enough neighbors show up.</p>
+
+    <form class="onboard" id="onboard-form" autocomplete="off">
+      <label class="field-label" for="street">Where do you live?</label>
+      <div class="field-row">
+        <input type="text" id="street" name="street" placeholder="Your street — e.g. Larkspur Ave" aria-describedby="street-hint" />
+        <button type="submit" class="btn btn-primary" id="go-btn">Show me my one thing</button>
+      </div>
+      <p class="hint" id="street-hint">
+        No account, no feed to scroll. Try:
+        <span class="chip" data-fill="Larkspur Ave" role="button" tabindex="0">Larkspur Ave</span>
+        <span class="chip" data-fill="4th Street" role="button" tabindex="0">4th Street</span>
+        <span class="chip" data-fill="Cedar Hill Rd" role="button" tabindex="0">Cedar Hill Rd</span>
+      </p>
+    </form>
+  </section>
+
+  <!-- ===== STEP 2+: THE ARC (built by JS after submit) ===== -->
+  <div id="app-view" hidden></div>
+
+  <footer>
+    <p><b>This is an interactive demo.</b> Maple Hollow is a fictional town. Every neighbor, name, action, and number here is simulated with a fixed seed for a believable preview — nothing is live and no real data is shown or collected. In the real Quorum, a “win” requires address-verified neighbors in your actual area, and each threshold maps to a real institutional trigger (a filed work order, a council agenda slot) pre-arranged with local government.</p>
+    <div class="principles" aria-label="Design principles">
+      <span>Nonpartisan by design</span>
+      <span>No targeting people</span>
+      <span>Verified neighbors only</span>
+      <span>Cross-group consensus first</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+"use strict";
+(function(){
+  /* ---------- seeded PRNG: mulberry32 ---------- */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(20260613);
+  const pick = arr => arr[Math.floor(rng()*arr.length)];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- seeded neighbor identities (initials + earth-tone color; no real person targeted) ---------- */
+  const EARTH = ['#7C6A4E','#8A5A44','#5E6B4A','#7A6248','#4E6157','#9A6B3F','#6B5B7B','#A06A52','#5A7060','#80664A'];
+  const FIRSTS = ['Maya','Theo','Aisha','Daniel','Rosa','Sam','Nadia','Owen','Priya','Ben','Lena','Marcus','Joon','Carmen','Ellis','Tariq','Greta','Ivan','Noor','Dale','Yusuf','Hana','Pearl','Cleo','Reed','Sol','Mina','Otto','Faye','Ravi'];
+  function makeNeighbor(){
+    const f = pick(FIRSTS);
+    const last = pick(['R.','M.','K.','S.','B.','L.','A.','T.','D.','P.']);
+    return { name:f+' '+last, init:(f[0]+last[0]).toUpperCase(), color:pick(EARTH) };
+  }
+  const POOL = Array.from({length:80}, makeNeighbor);
+  let poolIdx = 0;
+  const nextNeighbor = () => POOL[(poolIdx++) % POOL.length];
+
+  /* ---------- the hero action + siblings (seeded, fictional) ---------- */
+  const HERO = {
+    title:'A crosswalk at Larkspur & 4th',
+    cat:'Street safety',
+    distance:'2 blocks away',
+    deadline:'Council meets Tuesday, 6:00 PM',
+    step:'Add your name below. At 25 names, Quorum auto-files the request as a formal agenda item — no one has to write the letter.',
+    count:3,
+    t1:8,
+    t2:25
+  };
+
+  const SIBLINGS = [
+    { title:'Report the dark streetlight on Cedar Hill', count:6, t2:10, status:'almost', sub:'10 reports auto-files a city work order' },
+    { title:'Saturday creek cleanup at Hollow Park', count:14, t2:20, status:'almost', sub:'20 RSVPs makes the morning worth it' },
+    { title:'Ask for a 4-way stop at Birch & Main', count:4, t2:25, status:'open', sub:'25 neighbors lands it on the agenda' },
+    { title:'Longer library hours on weekends', count:9, t2:30, status:'open', sub:'30 voices triggers a board review' }
+  ];
+  const WON = [
+    { title:'Speed bumps on Larkspur (won in April)', sub:'31 neighbors → installed by Public Works' }
+  ];
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* ---------- state ---------- */
+  const state = { count: HERO.count, joined:false, street:'', feed:[] };
+  const heroAvatars = Array.from({length:HERO.count}, nextNeighbor);
+
+  function seedFeed(){
+    const acts = [
+      {t:'joined the Larkspur & 4th crosswalk ask', ago:'2h'},
+      {t:'reported the dark streetlight on Cedar Hill', ago:'5h'},
+      {t:'RSVP’d to the Saturday creek cleanup', ago:'yesterday'}
+    ];
+    state.feed = acts.map(a => ({ who: nextNeighbor(), win:false, ...a }));
+    state.feed.push({ who: nextNeighbor(), t:'helped speed bumps on Larkspur reach quorum', win:true, ago:'Apr 9' });
+  }
+  seedFeed();
+
+  /* ---------- helpers ---------- */
+  function avatarHTML(n, cls){
+    return `<div class="${cls}" style="background:${n.color}" aria-hidden="true">${esc(n.init)}</div>`;
+  }
+  function gapText(count){
+    if(count >= HERO.t2) return {txt:'Quorum reached', won:true};
+    const g = HERO.t2 - count;
+    return {txt:`${g} neighbor${g===1?'':'s'} from the agenda`, won:false};
+  }
+
+  /* ---------- build the app arc ---------- */
+  function buildApp(){
+    const av = document.getElementById('app-view');
+    av.hidden = false;
+    av.innerHTML = `
+      <p class="eyebrow your-thing">Your one thing this week · near ${esc(state.street)}</p>
+
+      <article class="card reveal in" id="hero-card" aria-labelledby="hero-title" style="margin-top:10px">
+        <h2 class="action-title" id="hero-title" tabindex="-1">${esc(HERO.title)}</h2>
+        <div class="action-meta">
+          <span><span class="dot"></span>${esc(HERO.cat)}</span>
+          <span><span class="dot"></span>${esc(HERO.distance)}</span>
+          <span><span class="dot"></span>${esc(HERO.deadline)}</span>
+        </div>
+
+        <div class="tags">
+          <span class="tag bridge" title="Surfaced because it earns agreement across otherwise-disagreeing neighbor groups">★ Cross-group favorite</span>
+          <span class="tag trigger">Threshold = real agenda slot</span>
+          <span class="tag cat">No one is named or targeted</span>
+        </div>
+
+        <div class="step-now">
+          <span class="lab">Do this →</span>
+          <span>${esc(HERO.step)}</span>
+        </div>
+
+        <div class="meter-wrap" role="group" aria-label="Quorum progress toward the council agenda">
+          <div class="meter-top">
+            <div class="meter-count"><b id="m-count">${state.count}</b> / ${HERO.t2} verified neighbors</div>
+            <div class="meter-gap" id="m-gap">${gapText(state.count).txt}</div>
+          </div>
+          <div class="track">
+            <div class="fill partial" id="m-fill"></div>
+          </div>
+          <div class="ticks">
+            <div class="tick" id="tick1" style="left:${(HERO.t1/HERO.t2)*100}%"><b>${HERO.t1}</b>worth raising</div>
+            <div class="tick" id="tick2" style="left:calc(100% - 30px)"><b>${HERO.t2}</b>on the agenda</div>
+          </div>
+        </div>
+
+        <div class="ava-row" id="ava-row"></div>
+
+        <div class="action-cta">
+          <div class="counted" id="counted" role="status">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>You’re counted in — you’re name #<span id="your-num"></span> on this ask.</span>
+          </div>
+          <button class="btn btn-primary btn-block" id="join-btn">Count me in</button>
+        </div>
+
+        <div class="winbox" id="winbox" aria-live="polite">
+          <div class="wt">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="var(--moss-deep)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Quorum reached.
+          </div>
+          <p>This crosswalk ask is now on <b>Tuesday’s council agenda automatically</b> — because 25 verified neighbors asked together. <span class="quiet">That is power one signature could never buy.</span></p>
+        </div>
+
+        <div class="sim">
+          <p class="sim-lab"><span class="demo-tag">Demo</span> Watch what happens as more of your block joins:</p>
+          <div class="sim-btns">
+            <button class="btn btn-ghost" id="sim-few">+ 5 neighbors join</button>
+            <button class="btn btn-ghost" id="sim-fill">Fill to quorum</button>
+          </div>
+        </div>
+      </article>
+
+      <p class="eyebrow clay" style="margin-top:30px">Inviting your block is the fastest way there</p>
+      <article class="card reveal recruit" style="margin-top:10px">
+        <p class="lede2" id="recruit-lede">You’re <b id="recruit-gap">${HERO.t2-state.count} neighbors</b> from this becoming a real agenda item. The fastest way there is the people who actually live near you — every neighbor you invite is one fewer name needed.</p>
+        <button class="btn btn-clay btn-block" id="share-btn">Invite my block</button>
+        <p class="copied" id="copied" role="status">Invite link copied — send it to your group chat or tape it to the mailboxes.</p>
+      </article>
+
+      <p class="sec-h">Nearby · almost there · yours</p>
+      <div class="nearby" id="nearby"></div>
+
+      <p class="sec-h">On your block this week</p>
+      <div class="feed" id="feed"></div>
+    `;
+
+    renderAvatars();
+    renderNearby();
+    renderFeed();
+    paintMeter(false);
+    wireApp();
+    revealOnScroll();
+  }
+
+  function renderAvatars(){
+    const row = document.getElementById('ava-row');
+    if(!row) return;
+    const shown = heroAvatars.slice(0, 6);
+    const extra = state.count - shown.length;
+    row.innerHTML =
+      `<div class="avas">${shown.map(n=>avatarHTML(n,'ava')).join('')}` +
+      (extra>0 ? `<div class="ava more" aria-hidden="true">+${extra}</div>` : ``) +
+      `</div><span class="ava-note">${state.count} neighbor${state.count===1?'':'s'} counted so far${state.joined?' · including you':''}</span>`;
+  }
+
+  function paintMeter(animate){
+    const fill = document.getElementById('m-fill');
+    const cnt = document.getElementById('m-count');
+    const gap = document.getElementById('m-gap');
+    const t1 = document.getElementById('tick1');
+    const t2 = document.getElementById('tick2');
+    if(!fill) return;
+    const pct = Math.min(100, (state.count/HERO.t2)*100);
+    const reached = state.count >= HERO.t2;
+    if(reduceMotion || !animate){
+      fill.style.transition = 'none';
+      fill.style.right = (100-pct)+'%';
+      void fill.offsetWidth;
+      fill.style.transition = '';
+    } else {
+      fill.style.right = (100-pct)+'%';
+    }
+    fill.classList.toggle('partial', !reached);
+    if(cnt) cnt.textContent = state.count;
+    const g = gapText(state.count);
+    if(gap){ gap.textContent = g.txt; gap.classList.toggle('won', g.won); }
+    if(t1) t1.classList.toggle('reached', state.count >= HERO.t1);
+    if(t2) t2.classList.toggle('reached', reached);
+
+    const rg = document.getElementById('recruit-gap');
+    const rl = document.getElementById('recruit-lede');
+    if(reached){
+      if(rl) rl.innerHTML = `Your block did it together. <b>That win is the proof</b> that recruits the next ask — share it so the next block believes it’s possible too.`;
+    } else if(rg){
+      const left = HERO.t2 - state.count;
+      rg.textContent = `${left} neighbor${left===1?'':'s'}`;
+    }
+  }
+
+  function fireWin(){
+    const wb = document.getElementById('winbox');
+    if(wb) wb.classList.add('show');
+    if(!state.feed.some(f=>f._win)){
+      state.feed.unshift({ who:{name:'Maple Hollow',init:'★',color:'var(--moss)'}, t:'— the Larkspur & 4th crosswalk just reached quorum and is on Tuesday’s agenda', win:true, ago:'just now', _win:true });
+      if(state.feed.length>7) state.feed.pop();
+      renderFeed();
+    }
+  }
+
+  function addNeighbors(n){
+    const startedBelow = state.count < HERO.t2;
+    const target = Math.min(HERO.t2, state.count + n);
+    while(heroAvatars.length < target) heroAvatars.push(nextNeighbor());
+    state.count = target;
+    const nb = nextNeighbor();
+    state.feed.unshift({ who:nb, t:'joined the Larkspur & 4th crosswalk ask', win:false, ago:'just now' });
+    if(state.feed.length>7) state.feed.pop();
+    renderAvatars();
+    renderFeed();
+    paintMeter(true);
+    if(state.count >= HERO.t2 && startedBelow){
+      reduceMotion ? fireWin() : setTimeout(fireWin, 650);
+    }
+  }
+
+  function renderNearby(){
+    const el = document.getElementById('nearby');
+    if(!el) return;
+    const rows = [];
+    SIBLINGS.forEach(s=>{
+      const pct = Math.min(100,(s.count/s.t2)*100);
+      const reached = s.count >= s.t2;
+      const badge = reached ? ['won','Quorum'] : (s.status==='almost' ? ['almost','Almost there'] : ['open','Open']);
+      rows.push(`
+        <button class="nrow" type="button" data-nudge="1" aria-label="${esc(s.title)}, ${s.count} of ${s.t2} neighbors">
+          <div class="nbody">
+            <p class="ntitle">${esc(s.title)}</p>
+            <p class="nsub"><span class="nbadge ${badge[0]}">${badge[1]}</span> ${esc(s.sub)}</p>
+          </div>
+          <div class="nmini" aria-hidden="true">
+            <div class="mtrack"><div class="mfill ${reached?'':'partial'}" style="width:${pct}%"></div></div>
+            <div class="mnum">${s.count}/${s.t2}</div>
+          </div>
+        </button>`);
+    });
+    WON.forEach(w=>{
+      rows.push(`
+        <button class="nrow" type="button" data-nudge="1" aria-label="${esc(w.title)}, completed">
+          <div class="nbody">
+            <p class="ntitle">${esc(w.title)}</p>
+            <p class="nsub"><span class="nbadge won">Yours · won</span> ${esc(w.sub)}</p>
+          </div>
+          <div class="nmini" aria-hidden="true">
+            <div class="mtrack"><div class="mfill" style="width:100%"></div></div>
+            <div class="mnum">done</div>
+          </div>
+        </button>`);
+    });
+    el.innerHTML = rows.join('');
+    el.querySelectorAll('.nrow').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const card = document.getElementById('hero-card');
+        if(card) card.scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
+        if(!reduceMotion){
+          b.animate([{backgroundColor:'var(--moss-soft)'},{backgroundColor:'var(--card)'}],{duration:600,easing:'ease-out'});
+        }
+      });
+    });
+  }
+
+  function renderFeed(){
+    const el = document.getElementById('feed');
+    if(!el) return;
+    el.innerHTML = state.feed.slice(0,6).map(f=>{
+      const name = esc(f.who.name || 'A neighbor');
+      const nameHTML = f.win ? `<span class="fwin">${name}</span>` : `<b>${name}</b>`;
+      return `<div class="frow">
+        ${avatarHTML(f.who,'fava')}
+        <div class="ftext">${nameHTML} ${esc(f.t)}</div>
+        <div class="ftime">${esc(f.ago)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- interactions ---------- */
+  function wireApp(){
+    const joinBtn = document.getElementById('join-btn');
+    joinBtn.addEventListener('click', ()=>{
+      if(state.joined) return;
+      state.joined = true;
+      state.count += 1;
+      heroAvatars.push(nextNeighbor());
+      document.getElementById('your-num').textContent = state.count;
+      document.getElementById('counted').classList.add('show');
+      joinBtn.textContent = 'You’re in';
+      joinBtn.disabled = true;
+      joinBtn.classList.remove('btn-primary');
+      joinBtn.classList.add('btn-ghost');
+      state.feed.unshift({ who:{name:'You',init:'YOU',color:'var(--clay)'}, t:'joined the Larkspur & 4th crosswalk ask', win:false, ago:'just now' });
+      if(state.feed.length>7) state.feed.pop();
+      renderAvatars();
+      renderFeed();
+      paintMeter(true);
+      if(state.count >= HERO.t2){ reduceMotion?fireWin():setTimeout(fireWin,650); }
+    });
+
+    document.getElementById('sim-few').addEventListener('click', ()=>addNeighbors(5));
+    document.getElementById('sim-fill').addEventListener('click', ()=>addNeighbors(Math.max(1, HERO.t2 - state.count)));
+    document.getElementById('share-btn').addEventListener('click', shareInvite);
+  }
+
+  async function shareInvite(){
+    const left = Math.max(0, HERO.t2 - state.count);
+    const shareData = {
+      title: 'Quorum — Larkspur & 4th crosswalk',
+      text: left>0
+        ? `We’re ${left} neighbor${left===1?'':'s'} from getting a crosswalk at Larkspur & 4th onto the council agenda. Add your name — it only counts if our block shows up.`
+        : `Our block got the Larkspur & 4th crosswalk onto the council agenda — 25 neighbors asked together. Here’s how it works.`,
+      url: location.href
+    };
+    try{
+      if(navigator.share){ await navigator.share(shareData); return; }
+    }catch(e){ /* dismissed — fall through to copy */ }
+
+    const toCopy = shareData.text + ' ' + shareData.url;
+    const showCopied = ()=>{
+      const c = document.getElementById('copied');
+      c.classList.add('show');
+      clearTimeout(window.__cpt);
+      window.__cpt = setTimeout(()=>c.classList.remove('show'), 4500);
+    };
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(toCopy);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = toCopy; ta.setAttribute('readonly','');
+        ta.style.position='absolute'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      showCopied();
+    }catch(e){
+      const c = document.getElementById('copied');
+      c.textContent = 'Copy this link: ' + shareData.url;
+      c.classList.add('show');
+    }
+  }
+
+  /* ---------- calm reveal on scroll ---------- */
+  function revealOnScroll(){
+    const els = document.querySelectorAll('.reveal:not(.in)');
+    if(reduceMotion || !('IntersectionObserver' in window)){
+      els.forEach(e=>e.classList.add('in')); return;
+    }
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+    },{threshold:.12});
+    els.forEach(e=>io.observe(e));
+  }
+
+  /* ---------- onboarding (single-player hook) ---------- */
+  const form = document.getElementById('onboard-form');
+  const input = document.getElementById('street');
+
+  document.querySelectorAll('.hint .chip').forEach(ch=>{
+    const fillIt = ()=>{ input.value = ch.getAttribute('data-fill'); input.focus(); };
+    ch.addEventListener('click', fillIt);
+    ch.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fillIt(); }});
+  });
+
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    state.street = (input.value || '').trim() || 'your block';
+    document.getElementById('go-btn').disabled = true;
+    buildApp();
+    requestAnimationFrame(()=>{
+      const card = document.getElementById('hero-card');
+      if(card){
+        card.scrollIntoView({behavior: reduceMotion?'auto':'smooth', block: 'center'});
+        const t = document.getElementById('hero-title');
+        if(t) t.focus({preventScroll:true});
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
